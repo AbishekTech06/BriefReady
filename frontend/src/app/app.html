@@ -1,0 +1,219 @@
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">B</div>
+      <div>
+        <h2>BriefReady</h2>
+        <span>PROJECT INTELLIGENCE</span>
+      </div>
+    </div>
+
+    <div class="workspace-label">WORKSPACE</div>
+
+    <nav class="navigation">
+      <a class="nav-item active">
+        <span>▦</span> Overview
+      </a>
+      <a class="nav-item">
+        <span>✧</span> Brief Analyzer
+      </a>
+      <a class="nav-item">
+        <span>☷</span> Requirements
+      </a>
+      <a class="nav-item">
+        <span>◈</span> Deliverables
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <span class="help-icon">✦</span>
+        <h3>Need assistance?</h3>
+        <p>Turn unclear ideas into clear project plans.</p>
+      </div>
+      <div class="profile">
+        <div class="avatar">BR</div>
+        <div>
+          <strong>BriefReady User</strong>
+          <small>Workspace Member</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <span class="breadcrumb">Workspace / Overview</span>
+        <h1>Project Overview</h1>
+      </div>
+      <div class="top-actions">
+        <span class="status-indicator">● System Online</span>
+        <div class="top-avatar">BR</div>
+      </div>
+    </header>
+
+    <section class="welcome-section">
+      <div>
+        <span class="eyebrow">YOUR AI PROJECT ASSISTANT</span>
+        <h2>Turn vague requests into <span>clear plans.</span></h2>
+        <p>Understand client expectations, identify missing details and build better project briefs.</p>
+      </div>
+      <div class="welcome-decoration">✧</div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Total requirements</span>
+          <span class="stat-icon purple">▤</span>
+        </div>
+        <h3>{{ requirements.length }}</h3>
+        <small>Extracted from your request</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Confirmed</span>
+          <span class="stat-icon green">✓</span>
+        </div>
+        <h3>{{ requirements.filter(r => r.status === 'Confirmed').length }}</h3>
+        <small>Clearly stated requirements</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Need clarification</span>
+          <span class="stat-icon orange">?</span>
+        </div>
+        <h3>{{ requirements.filter(r => r.status === 'Unclear').length }}</h3>
+        <small>Requirements to review</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Client questions</span>
+          <span class="stat-icon blue">✧</span>
+        </div>
+        <h3>{{ questions.length }}</h3>
+        <small>Suggested questions</small>
+      </article>
+    </section>
+
+    <section class="analyzer-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">SMART ANALYSIS</span>
+          <h2>Analyze client request</h2>
+          <p>Paste the original client message to create a structured project brief.</p>
+        </div>
+        <span class="ai-badge">✦ AI WORKSPACE</span>
+      </div>
+
+      <div class="input-panel">
+        <label for="clientRequest">CLIENT REQUEST</label>
+        <textarea
+          id="clientRequest"
+          [(ngModel)]="request"
+          placeholder="Example: I need a website for my business. It should have a homepage, contact page and modern design. I want it completed soon. Please include the necessary features."
+        ></textarea>
+
+        <div class="input-footer">
+          <span>✧ Keep the original client wording for accurate analysis.</span>
+          <button 
+          class="analyze-button" 
+          (click)="analyzeRequest()"
+          [disabled]="loading"
+          >
+            {{ loading ? '⏳ Analyzing your request...' : '✦ Analyze Request' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    @if (analyzed) {
+      <section class="results-section">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">ANALYSIS RESULTS</span>
+            <h2>Requirement breakdown</h2>
+            <p>Review each extracted point and its original source wording.</p>
+          </div>
+          <span class="completed-badge">✓ Analysis complete</span>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-panel">
+            <h3>Identified requirements</h3>
+
+            @for (item of requirements; track $index) {
+              <article class="requirement-item">
+                <div class="requirement-heading">
+                  <span class="requirement-number">0{{ $index + 1 }}</span>
+                  <span class="requirement-status" [class.confirmed]="item.status === 'Confirmed'" [class.unclear]="item.status === 'Unclear'">
+                    {{ item.status }}
+                  </span>
+                </div>
+                <p>{{ item.text }}</p>
+                <small>Original source: {{ item.quote }}</small>
+              </article>
+            } @empty {
+              <p>No requirements found.</p>
+            }
+          </div>
+
+          <div class="result-panel">
+            <h3>Deliverables checklist</h3>
+            @for (item of deliverables; track $index) {
+              <div class="check-item">
+                <span class="check-circle">✓</span>
+                <span>{{ item }}</span>
+              </div>
+            } @empty {
+              <p>No confirmed deliverables identified.</p>
+            }
+
+            <div class="panel-divider"></div>
+
+            <h3>Questions for client</h3>
+            @for (question of questions; track $index) {
+              <div class="question-item">
+                <span>?</span>
+                <p>{{ question }}</p>
+              </div>
+            } @empty {
+              <p>No questions suggested.</p>
+            }
+          </div>
+        </div>
+
+        <div class="result-panel brief-panel">
+          <div class="brief-heading">
+            <div>
+              <h3>Editable project brief</h3>
+              <p>Review and edit your generated brief.</p>
+            </div>
+            <button class="copy-button" (click)="copyBrief()">Copy brief</button>
+          </div>
+          <textarea class="brief-editor" [(ngModel)]="brief"></textarea>
+        </div>
+
+      </section>
+    } @else {
+      <section class="empty-workspace">
+        <div class="empty-icon">✧</div>
+        <h3>Your project insights will appear here</h3>
+        <p>Paste a client request above and select Analyze Request to get started.</p>
+      </section>
+    }
+
+    <footer class="footer">
+      <span>BriefReady © 2026</span>
+      <span>Built for clearer project communication.</span>
+    </footer>
+
+  </main>
+</div>
