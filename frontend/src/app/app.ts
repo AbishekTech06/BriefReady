@@ -61,7 +61,7 @@ export class App {
     this.analyzed = false;
 
     this.http.post<AnalysisResponse>(
-      'http://127.0.0.1:8000/api/analyze',
+      'https://briefready-backend-snej.onrender.com/api/analyze',
       { request: source }
     ).subscribe({
       next: (response) => {
