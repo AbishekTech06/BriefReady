@@ -3,7 +3,7 @@ import re
 import json
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
@@ -33,9 +33,25 @@ app = FastAPI(
     version="2.0.0"
 )
 
+DEFAULT_ORIGINS = [
+    "http://localhost:4200",
+    "https://brief-ready-abishek6.vercel.app",
+    "https://brief-ready-abishekk6.vercel.app",
+    "https://brief-ready-jade-zeta.vercel.app",
+    "https://brief-ready-psq1.vercel.app",
+]
+
+extra_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+ALLOWED_ORIGINS = list(dict.fromkeys(DEFAULT_ORIGINS + extra_origins))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:4200"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -252,7 +268,10 @@ STRICT RULES:
         q = question.lower()
 
         if "deadline" in q or "exact project deadline" in q:
-            keywords = ["deadline", "due date", "what date", "timeframe"]
+            keywords = [
+                "deadline", "due date", "what date", "timeframe",
+                "completion date", "target completion", "when do you need"
+            ]
         elif "budget" in q:
             keywords = ["budget", "cost", "price", "payment"]
         else:
@@ -309,7 +328,10 @@ def analyze_request(data: AnalyzeRequest):
     source = data.request.strip()
 
     if not source:
-        return {"error": "Please enter a client request."}
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a client request."
+        )
 
     # Return cached result for repeated requests
     if source in analysis_cache:

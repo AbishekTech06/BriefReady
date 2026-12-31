@@ -12,16 +12,16 @@
     <div class="workspace-label">WORKSPACE</div>
 
     <nav class="navigation">
-      <a class="nav-item active">
+      <a class="nav-item" [class.active]="activeSection === 'overview'" (click)="selectSection('overview')">
         <span>▦</span> Overview
       </a>
-      <a class="nav-item">
+      <a class="nav-item" [class.active]="activeSection === 'analyzer'" (click)="selectSection('analyzer')">
         <span>✧</span> Brief Analyzer
       </a>
-      <a class="nav-item">
+      <a class="nav-item" [class.active]="activeSection === 'requirements'" (click)="selectSection('requirements')">
         <span>☷</span> Requirements
       </a>
-      <a class="nav-item">
+      <a class="nav-item" [class.active]="activeSection === 'deliverables'" (click)="selectSection('deliverables')">
         <span>◈</span> Deliverables
       </a>
     </nav>
@@ -44,13 +44,27 @@
 
   <main class="main-content">
 
-    <header class="topbar">
+    <header class="topbar" id="overview">
       <div>
         <span class="breadcrumb">Workspace / Overview</span>
         <h1>Project Overview</h1>
       </div>
       <div class="top-actions">
-        <span class="status-indicator">● System Online</span>
+        <span
+          class="status-indicator"
+          [class.checking]="backendStatus === 'checking'"
+          [class.offline]="backendStatus === 'offline'"
+          (click)="checkBackendHealth()"
+          title="Click to re-check backend status"
+        >
+          @if (backendStatus === 'online') {
+            ● System Online{{ aiEnabled ? ' · AI Ready' : '' }}
+          } @else if (backendStatus === 'checking') {
+            ● Checking Server...
+          } @else {
+            ● Backend Offline
+          }
+        </span>
         <div class="top-avatar">BR</div>
       </div>
     </header>
@@ -79,7 +93,7 @@
           <span>Confirmed</span>
           <span class="stat-icon green">✓</span>
         </div>
-        <h3>{{ requirements.filter(r => r.status === 'Confirmed').length }}</h3>
+        <h3>{{ confirmedCount }}</h3>
         <small>Clearly stated requirements</small>
       </article>
 
@@ -88,8 +102,8 @@
           <span>Need clarification</span>
           <span class="stat-icon orange">?</span>
         </div>
-        <h3>{{ requirements.filter(r => r.status === 'Unclear').length }}</h3>
-        <small>Requirements to review</small>
+        <h3>{{ unclearCount }}</h3>
+        <small>{{ missingCount }} missing details</small>
       </article>
 
       <article class="stat-card">
@@ -102,7 +116,7 @@
       </article>
     </section>
 
-    <section class="analyzer-section">
+    <section class="analyzer-section" id="analyzer">
       <div class="section-heading">
         <div>
           <span class="eyebrow">SMART ANALYSIS</span>
@@ -120,12 +134,19 @@
           placeholder="Example: I need a website for my business. It should have a homepage, contact page and modern design. I want it completed soon. Please include the necessary features."
         ></textarea>
 
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <span>⚠</span>
+            <p>{{ errorMessage }}</p>
+          </div>
+        }
+
         <div class="input-footer">
           <span>✧ Keep the original client wording for accurate analysis.</span>
-          <button 
-          class="analyze-button" 
-          (click)="analyzeRequest()"
-          [disabled]="loading"
+          <button
+            class="analyze-button"
+            (click)="analyzeRequest()"
+            [disabled]="loading"
           >
             {{ loading ? '⏳ Analyzing your request...' : '✦ Analyze Request' }}
           </button>
@@ -134,7 +155,7 @@
     </section>
 
     @if (analyzed) {
-      <section class="results-section">
+      <section class="results-section" id="requirements">
 
         <div class="section-heading">
           <div>
@@ -153,19 +174,26 @@
               <article class="requirement-item">
                 <div class="requirement-heading">
                   <span class="requirement-number">0{{ $index + 1 }}</span>
-                  <span class="requirement-status" [class.confirmed]="item.status === 'Confirmed'" [class.unclear]="item.status === 'Unclear'">
+                  <span
+                    class="requirement-status"
+                    [class.confirmed]="item.status === 'Confirmed'"
+                    [class.unclear]="item.status === 'Unclear'"
+                    [class.missing]="item.status === 'Missing'"
+                  >
                     {{ item.status }}
                   </span>
                 </div>
                 <p>{{ item.text }}</p>
-                <small>Original source: {{ item.quote }}</small>
+                @if (item.quote) {
+                  <small>Original source: {{ item.quote }}</small>
+                }
               </article>
             } @empty {
               <p>No requirements found.</p>
             }
           </div>
 
-          <div class="result-panel">
+          <div class="result-panel" id="deliverables">
             <h3>Deliverables checklist</h3>
             @for (item of deliverables; track $index) {
               <div class="check-item">
@@ -196,14 +224,16 @@
               <h3>Editable project brief</h3>
               <p>Review and edit your generated brief.</p>
             </div>
-            <button class="copy-button" (click)="copyBrief()">Copy brief</button>
+            <button class="copy-button" (click)="copyBrief()">
+              {{ copied ? '✓ Copied!' : 'Copy brief' }}
+            </button>
           </div>
           <textarea class="brief-editor" [(ngModel)]="brief"></textarea>
         </div>
 
       </section>
     } @else {
-      <section class="empty-workspace">
+      <section class="empty-workspace" id="requirements">
         <div class="empty-icon">✧</div>
         <h3>Your project insights will appear here</h3>
         <p>Paste a client request above and select Analyze Request to get started.</p>
